@@ -28,51 +28,68 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASSES) {
-                if ($item->quality > self::MIN_QUALITY) {
-                    if ($item->name != self::SULFURAS) {
-                        $item->quality = $item->quality - self::QUALITY_STEP;
-                    }
-                }
-            } else {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $item->quality = $item->quality + self::QUALITY_STEP;
-                    if ($item->name == self::BACKSTAGE_PASSES) {
-                        if ($item->sellIn <= self::BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_STEP;
-                            }
-                        }
-                        if ($item->sellIn <= self::BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_STEP;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if ($item->name != self::SULFURAS) {
-                $item->sellIn = $item->sellIn - self::SELL_IN_STEP;
-            }
+            $this->updateQualityBeforeExpiration($item);
+            $this->decreaseSellIn($item);
 
             if ($item->sellIn < self::EXPIRED_SELL_IN) {
-                if ($item->name != self::AGED_BRIE) {
-                    if ($item->name != self::BACKSTAGE_PASSES) {
-                        if ($item->quality > self::MIN_QUALITY) {
-                            if ($item->name != self::SULFURAS) {
-                                $item->quality = $item->quality - self::QUALITY_STEP;
-                            }
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $item->quality = $item->quality + self::QUALITY_STEP;
-                    }
+                $this->updateQualityAfterExpiration($item);
+            }
+        }
+    }
+
+    private function updateQualityBeforeExpiration(Item $item): void
+    {
+        if ($item->name == self::AGED_BRIE or $item->name == self::BACKSTAGE_PASSES) {
+            $this->increaseQuality($item);
+
+            if ($item->name == self::BACKSTAGE_PASSES) {
+                if ($item->sellIn <= self::BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
+                    $this->increaseQuality($item);
+                }
+                if ($item->sellIn <= self::BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
+                    $this->increaseQuality($item);
                 }
             }
+
+            return;
+        }
+
+        $this->decreaseQuality($item);
+    }
+
+    private function decreaseSellIn(Item $item): void
+    {
+        if ($item->name != self::SULFURAS) {
+            $item->sellIn = $item->sellIn - self::SELL_IN_STEP;
+        }
+    }
+
+    private function updateQualityAfterExpiration(Item $item): void
+    {
+        if ($item->name == self::AGED_BRIE) {
+            $this->increaseQuality($item);
+            return;
+        }
+
+        if ($item->name == self::BACKSTAGE_PASSES) {
+            $item->quality = self::MIN_QUALITY;
+            return;
+        }
+
+        $this->decreaseQuality($item);
+    }
+
+    private function increaseQuality(Item $item): void
+    {
+        if ($item->quality < self::MAX_QUALITY) {
+            $item->quality = $item->quality + self::QUALITY_STEP;
+        }
+    }
+
+    private function decreaseQuality(Item $item): void
+    {
+        if ($item->quality > self::MIN_QUALITY and $item->name != self::SULFURAS) {
+            $item->quality = $item->quality - self::QUALITY_STEP;
         }
     }
 }
