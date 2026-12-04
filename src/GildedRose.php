@@ -39,22 +39,22 @@ final class GildedRose
 
     private function updateQualityBeforeExpiration(Item $item): void
     {
-        if ($item->name == self::AGED_BRIE or $item->name == self::BACKSTAGE_PASSES) {
-            $this->increaseQuality($item);
-
-            if ($item->name == self::BACKSTAGE_PASSES) {
+        switch ($item->name) {
+            case self::AGED_BRIE:
+                $this->increaseQuality($item);
+                return;
+            case self::BACKSTAGE_PASSES:
+                $this->increaseQuality($item);
                 if ($item->sellIn <= self::BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
                     $this->increaseQuality($item);
                 }
                 if ($item->sellIn <= self::BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
                     $this->increaseQuality($item);
                 }
-            }
-
-            return;
+                return;
+            default:
+                $this->decreaseQuality($item);
         }
-
-        $this->decreaseQuality($item);
     }
 
     private function decreaseSellIn(Item $item): void
@@ -66,17 +66,16 @@ final class GildedRose
 
     private function updateQualityAfterExpiration(Item $item): void
     {
-        if ($item->name == self::AGED_BRIE) {
-            $this->increaseQuality($item);
-            return;
+        switch ($item->name) {
+            case self::AGED_BRIE:
+                $this->increaseQuality($item);
+                return;
+            case self::BACKSTAGE_PASSES:
+                $item->quality = self::MIN_QUALITY;
+                return;
+            default:
+                $this->decreaseQuality($item);
         }
-
-        if ($item->name == self::BACKSTAGE_PASSES) {
-            $item->quality = self::MIN_QUALITY;
-            return;
-        }
-
-        $this->decreaseQuality($item);
     }
 
     private function increaseQuality(Item $item): void
