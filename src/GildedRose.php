@@ -46,22 +46,28 @@ final class GildedRose
                 $this->increaseQuality($item);
                 return;
             case self::BACKSTAGE_PASSES:
-                $this->increaseQuality($item);
-                if ($item->sellIn <= self::BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
-                    $this->increaseQuality($item);
-                }
-                if ($item->sellIn <= self::BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
-                    $this->increaseQuality($item);
-                }
+                $this->updateBackstagePassQuality($item);
                 return;
             default:
                 $this->decreaseQuality($item);
         }
     }
 
+    private function updateBackstagePassQuality(Item $item): void
+    {
+        $this->increaseQuality($item);
+
+        if ($item->sellIn <= self::BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
+            $this->increaseQuality($item);
+        }
+        if ($item->sellIn <= self::BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
+            $this->increaseQuality($item);
+        }
+    }
+
     private function decreaseSellIn(Item $item): void
     {
-        if ($item->name != self::SULFURAS) {
+        if (!$this->isSulfuras($item)) {
             $item->sellIn = $item->sellIn - self::SELL_IN_STEP;
         }
     }
@@ -89,15 +95,25 @@ final class GildedRose
 
     private function decreaseQuality(Item $item): void
     {
-        if ($item->quality <= self::MIN_QUALITY or $item->name == self::SULFURAS) {
+        if ($item->quality <= self::MIN_QUALITY or $this->isSulfuras($item)) {
             return;
         }
 
         $qualityLoss = self::QUALITY_STEP;
-        if (str_starts_with($item->name, self::CONJURED_PREFIX)) {
+        if ($this->isConjured($item)) {
             $qualityLoss *= self::CONJURED_QUALITY_DEGRADATION_MULTIPLIER;
         }
 
         $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityLoss);
+    }
+
+    private function isSulfuras(Item $item): bool
+    {
+        return $item->name === self::SULFURAS;
+    }
+
+    private function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, self::CONJURED_PREFIX);
     }
 }
