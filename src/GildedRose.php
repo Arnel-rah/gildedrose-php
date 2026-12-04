@@ -13,9 +13,11 @@ final class GildedRose
     private const AGED_BRIE = 'Aged Brie';
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+    private const CONJURED_PREFIX = 'Conjured';
     private const EXPIRED_SELL_IN = 0;
     private const BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD = 10;
     private const BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD = 5;
+    private const CONJURED_QUALITY_DEGRADATION_MULTIPLIER = 2;
 
     /**
      * @param Item[] $items
@@ -87,8 +89,15 @@ final class GildedRose
 
     private function decreaseQuality(Item $item): void
     {
-        if ($item->quality > self::MIN_QUALITY and $item->name != self::SULFURAS) {
-            $item->quality = $item->quality - self::QUALITY_STEP;
+        if ($item->quality <= self::MIN_QUALITY or $item->name == self::SULFURAS) {
+            return;
         }
+
+        $qualityLoss = self::QUALITY_STEP;
+        if (str_starts_with($item->name, self::CONJURED_PREFIX)) {
+            $qualityLoss *= self::CONJURED_QUALITY_DEGRADATION_MULTIPLIER;
+        }
+
+        $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityLoss);
     }
 }

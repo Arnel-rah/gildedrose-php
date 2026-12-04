@@ -13,7 +13,7 @@ class GildedRoseTest extends TestCase
     /**
      * @dataProvider inventoryUpdates
      */
-    public function testItUpdatesItemsAccordingToTheCurrentRules(
+    public function testItUpdatesItemsAccordingToTheRules(
         string $name,
         int $sellIn,
         int $quality,
@@ -40,6 +40,15 @@ class GildedRoseTest extends TestCase
             ],
             'ordinary item loses two quality after expiry' => [
                 '+5 Dexterity Vest', 0, 20, -1, 18,
+            ],
+            'Conjured item loses two quality before expiry' => [
+                'Conjured Mana Cake', 3, 6, 2, 4,
+            ],
+            'Conjured item loses four quality after expiry' => [
+                'Conjured Mana Cake', 0, 10, -1, 6,
+            ],
+            'Conjured item quality does not become negative' => [
+                'Conjured Mana Cake', 3, 1, 2, 0,
             ],
             'quality does not become negative' => [
                 'Elixir of the Mongoose', 0, 0, -1, 0,
